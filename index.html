@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Документация Telegram Mini App для салонов красоты</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0c10;
+      --panel: #10121a;
+      --card: #131725;
+      --muted: #a6adbc;
+      --text: #f6f7fb;
+      --accent: #e6b8c7;
+      --line: rgba(255, 255, 255, 0.07);
+      --radius: 16px;
+      --shadow: 0 28px 60px rgba(0, 0, 0, 0.45);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Manrope', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(230,184,199,0.12), transparent 28%),
+        radial-gradient(circle at 80% 10%, rgba(164,181,225,0.08), transparent 26%),
+        linear-gradient(160deg, #0f1119 0%, #0b0c10 35%, #0e1119 100%);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 48px 16px 80px;
+    }
+    .page {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    header {
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0)) , var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 30px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(16px);
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: 30px;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      color: var(--muted);
+      margin: 0;
+      font-size: 16px;
+    }
+    .device-toggle {
+      margin-top: 12px;
+      display: inline-flex;
+      gap: 10px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 8px;
+    }
+    .device-toggle button {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .device-toggle button.active {
+      background: rgba(230,184,199,0.12);
+      border-color: rgba(230,184,199,0.45);
+      color: #fbeff3;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+    }
+    .device-toggle button:hover {
+      border-color: rgba(255,255,255,0.12);
+    }
+    section {
+      background: linear-gradient(180deg, rgba(255,255,255,0.015), rgba(255,255,255,0)) , var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+    h2 {
+      margin-top: 0;
+      margin-bottom: 12px;
+      font-size: 22px;
+      letter-spacing: -0.01em;
+    }
+    h3 {
+      margin-bottom: 8px;
+      margin-top: 18px;
+      font-size: 17px;
+    }
+    p { margin: 0 0 12px; color: #d8deeb; }
+    ul { margin: 0 0 12px 20px; color: #d8deeb; padding-left: 18px; }
+    li { margin-bottom: 6px; }
+    .note {
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0));
+      border: 1px solid rgba(255,255,255,0.08);
+      color: #e8edf5;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+      margin-top: 10px;
+    }
+    .note + .note { margin-top: 12px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: rgba(17, 20, 27, 0.8);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px 18px;
+      box-shadow: 0 16px 38px rgba(0,0,0,0.35);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      margin-bottom: 12px;
+    }
+    th, td {
+      border: 1px solid var(--line);
+      padding: 10px 12px;
+      text-align: left;
+    }
+    th { background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0)); color: #f1f4fb; font-weight: 600; }
+    .muted { color: var(--muted); font-size: 14px; }
+    .calc {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      align-items: end;
+      margin: 12px 0;
+    }
+    label { display: block; font-weight: 600; margin-bottom: 6px; }
+    input, select {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--line);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 15px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: rgba(230,184,199,0.6);
+      box-shadow: 0 0 0 6px rgba(230,184,199,0.10);
+    }
+    .result {
+      background: #121722;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.35);
+    }
+    .result div { font-weight: 600; }
+    .result span { color: #d8deeb; display: block; margin-top: 4px; font-weight: 500; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(230,184,199,0.10);
+      color: #f6e7ec;
+      border: 1px solid rgba(230,184,199,0.42);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      margin-right: 6px;
+      margin-bottom: 6px;
+    }
+    /* Animations */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .page > * { animation: fadeUp 0.4s ease forwards; }
+
+    @media (max-width: 640px) {
+      body { padding: 24px 12px 56px; }
+      h1 { font-size: 24px; }
+      h2 { font-size: 20px; }
+    }
+    /* Force mobile view toggle */
+    body.force-mobile { display: flex; justify-content: center; }
+    body.force-mobile .page { max-width: 520px; width: 100%; }
+    body.force-mobile .grid { grid-template-columns: 1fr !important; gap: 12px; }
+    body.force-mobile section,
+    body.force-mobile header { padding: 16px; }
+    body.force-mobile h1 { font-size: 22px; }
+    body.force-mobile h2 { font-size: 18px; }
+    body.force-mobile h3 { font-size: 16px; }
+    body.force-mobile p,
+    body.force-mobile li { font-size: 14px; line-height: 1.5; }
+    body.force-mobile .card { padding: 12px 14px; }
+    body.force-mobile .result { grid-template-columns: 1fr; gap: 8px; }
+    body.force-mobile .calc { grid-template-columns: 1fr; gap: 10px; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <h1>Telegram Mini App для салона красоты</h1>
+      <p class="subtitle">Документация для владельца салона: как работает мини-апп, что настраивается, сколько стоит.</p>
+      <div class="device-toggle">
+        <button type="button" data-view-mode="desktop" class="active">ПК / ноутбук</button>
+        <button type="button" data-view-mode="mobile">Телефон</button>
+      </div>
+    </header>
+
+    <section id="what">
+      <h2>Что такое Telegram Mini App для салона красоты</h2>
+      <p>Это мини-приложение внутри Telegram. Ничего устанавливать не нужно: клиентка открывает ссылку на iOS, Android или Desktop.</p>
+      <p>У клиентки три основных режима: (1) примерка женских стрижек и образов по каталогу, описанию или референсу; (2) AI-подбор стиля через 6–8 вопросов; (3) общение с AI-консультантом — вопросы, анализ формы лица и советы по уходу.</p>
+      <div class="grid">
+        <div class="card">
+          <h3>Что делает клиентка</h3>
+          <ul>
+            <li>Примеряет женские стрижки и укладки: каталог, описание или референс.</li>
+            <li>Проходит AI-подбор стиля: 6–8 вопросов, три персональных образа.</li>
+            <li>Общается с AI-консультантом: анализ формы лица, уход, подбор косметики.</li>
+            <li>Смотрит визуальный результат (фото/видео), сохраняет образ или записывается в салон.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Что получает салон красоты</h3>
+          <ul>
+            <li>Клиентка приходит с согласованным ожиданием и примером.</li>
+            <li>Меньше повторных консультаций — диалог ведёт мини-апп.</li>
+            <li>Больше доверия и выше средний чек за счёт персонализации образа.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="flow">
+      <h2>Как пользуется клиентка</h2>
+      <ol>
+        <li>Открывает мини-апп в Telegram.</li>
+        <li>Выбирает: примерка образа, AI-подбор стиля или консультация.</li>
+        <li>Загружает фото или отвечает на вопросы (6–8 шагов).</li>
+        <li>Получает визуальный результат: стрижка, укладка, макияж или маникюр.</li>
+        <li>Сохраняет понравившийся образ или записывается в салон (формат записи настраивается).</li>
+      </ol>
+    </section>
+
+    <section id="features">
+      <h2>Функциональные возможности</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>Генерация женских образов</h3>
+          <ul>
+            <li>Примерка стрижек и укладок по каталогу, описанию или референсу.</li>
+            <li>Окрашивание, подбор длины и формы, вариации цвета.</li>
+            <li>Сохранение вариантов в мини-аппе.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>AI-подбор стиля</h3>
+          <ul>
+            <li>Клиентка отвечает на 6–8 вопросов — AI выдаёт три персональных образа.</li>
+            <li>Учитываются форма лица, стиль, возраст и пожелания.</li>
+            <li>Логику вопросов можно менять под аудиторию.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>AI-консультант</h3>
+          <ul>
+            <li>Анализирует форму лица, даёт рекомендации по уходу за волосами.</li>
+            <li>Подбирает укладку, косметику и уходовые средства.</li>
+            <li>Мягко рекомендует товары салона.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>AI-генерация макияжа</h3>
+          <ul>
+            <li>Дневной, вечерний или свадебный макияж.</li>
+            <li>Подбор оттенков под тип внешности.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>AI-генерация маникюра</h3>
+          <ul>
+            <li>Форма ногтей, цвет, дизайн.</li>
+            <li>Примерка на фото.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Дополнительные модули</h3>
+          <ul>
+            <li>Наращивание ресниц (визуализация) и брови.</li>
+            <li>Общий beauty-образ: стрижка + макияж + маникюр.</li>
+            <li>Онлайн-запись кратко: можно вести к записи в салон.</li>
+          </ul>
+        </div>
+      </div>
+      <p class="note">Все сценарии можно менять: добавлять или убирать шаги, перестраивать вопросы, управлять логикой переходов.</p>
+      <p class="note">Мини-апп мягко подводит клиентку к записи. Формат записи настраивается отдельно.</p>
+    </section>
+
+    <section id="custom">
+      <h2>Кастомизация и гибкость</h2>
+      <ul>
+        <li>Не шаблон: дизайн под бренд салона — цвета, шрифты, тексты.</li>
+        <li>Логика, вопросы, стиль общения и сценарии настраиваются под конкретную студию красоты.</li>
+        <li>Можно убрать или добавить любой модуль: макияж, маникюр, стрижки, ресницы, брови.</li>
+        <li>Адаптация под форматы: студия маникюра, визажист, парикмахерская, beauty-клиника.</li>
+      </ul>
+      <div class="note">Это не шаблон. Продукт собирается кодом под конкретный салон: ваш стиль, ваши процессы, нужные модули.</div>
+    </section>
+
+    <section id="pricing">
+      <h2>Стоимость генераций (ориентировочно)</h2>
+      <p>Цены приведены по таблице ниже. Выбираете модель и планируете нагрузку.</p>
+      <h3>Gemini 2.5 Flash Image</h3>
+      <table>
+        <thead>
+          <tr><th>Генерации в день</th><th>В месяц</th><th>Ориентировочно</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>10</td><td>300</td><td>~913 ₽</td></tr>
+          <tr><td>30</td><td>900</td><td>~2 738 ₽</td></tr>
+          <tr><td>50</td><td>1500</td><td>~4 563 ₽</td></tr>
+          <tr><td>100</td><td>3000</td><td>~9 126 ₽</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Gemini 3 Pro Image (1K–2K)</h3>
+      <table>
+        <thead>
+          <tr><th>Генерации в день</th><th>В месяц</th><th>Ориентировочно</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>10</td><td>300</td><td>~3 136 ₽</td></tr>
+          <tr><td>30</td><td>900</td><td>~9 407 ₽</td></tr>
+          <tr><td>50</td><td>1500</td><td>~15 678 ₽</td></tr>
+          <tr><td>100</td><td>3000</td><td>~31 356 ₽</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Gemini 3 Pro Image (4K)</h3>
+      <table>
+        <thead>
+          <tr><th>Генерации в день</th><th>В месяц</th><th>Ориентировочно</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>10</td><td>300</td><td>~5 616 ₽</td></tr>
+          <tr><td>30</td><td>900</td><td>~16 848 ₽</td></tr>
+          <tr><td>50</td><td>1500</td><td>~28 080 ₽</td></tr>
+          <tr><td>100</td><td>3000</td><td>~56 160 ₽</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="calculator">
+      <h2>Калькулятор ежемесячных расходов</h2>
+      <p>Формула: (генерации в месяц × цена модели) + 3 500 ₽. Выберите модель и укажите, сколько генераций в день планируете — считаем пропорционально ценам из таблицы.</p>
+      <div class="calc">
+        <div>
+          <label for="model">Модель</label>
+          <select id="model">
+            <option value="flash">Gemini 2.5 Flash Image</option>
+            <option value="pro2k">Gemini 3 Pro Image (1K–2K)</option>
+            <option value="pro4k">Gemini 3 Pro Image (4K)</option>
+          </select>
+        </div>
+        <div>
+          <label for="daily">Генераций в день</label>
+          <input type="number" id="daily" min="0" step="0.1" value="30" />
+        </div>
+      </div>
+      <div class="result">
+        <div>Генераций в месяц <span id="monthly">900</span></div>
+        <div>Стоимость генераций <span id="cost">~2 738 ₽</span></div>
+        <div>Хостинг и поддержка <span id="hosting">3 500 ₽</span></div>
+        <div>Итог в месяц <span id="total">~6 238 ₽</span></div>
+      </div>
+    </section>
+
+    <section id="hosting">
+      <h2>Хостинг и поддержка</h2>
+      <ul>
+        <li>Фиксированная ежемесячная сумма за хостинг и поддержку.</li>
+        <li>Включает сервер, стабильную работу, исправления и доработки.</li>
+        <li>Разработчик на связи. Без обещаний «24/7», честно об оговорённом графике.</li>
+      </ul>
+    </section>
+
+    <section id="setup">
+      <h2>Установка и запуск</h2>
+      <ul>
+        <li>Разовая установка.</li>
+        <li>Стоимость зависит от объёма кастомизации.</li>
+        <li>Можно стартовать с базовой версии и дорабатывать по мере потребностей.</li>
+      </ul>
+    </section>
+  </div>
+
+  <script>
+    const pricing = {
+      flash: [
+        { daily: 10, monthly: 300, cost: 913 },
+        { daily: 30, monthly: 900, cost: 2738 },
+        { daily: 50, monthly: 1500, cost: 4563 },
+        { daily: 100, monthly: 3000, cost: 9126 },
+      ],
+      pro2k: [
+        { daily: 10, monthly: 300, cost: 3136 },
+        { daily: 30, monthly: 900, cost: 9407 },
+        { daily: 50, monthly: 1500, cost: 15678 },
+        { daily: 100, monthly: 3000, cost: 31356 },
+      ],
+      pro4k: [
+        { daily: 10, monthly: 300, cost: 5616 },
+        { daily: 30, monthly: 900, cost: 16848 },
+        { daily: 50, monthly: 1500, cost: 28080 },
+        { daily: 100, monthly: 3000, cost: 56160 },
+      ],
+    };
+
+    const modelEl = document.getElementById('model');
+    const dailyEl = document.getElementById('daily');
+    const monthlyEl = document.getElementById('monthly');
+    const costEl = document.getElementById('cost');
+    const hostingEl = document.getElementById('hosting');
+    const totalEl = document.getElementById('total');
+    const toggleButtons = document.querySelectorAll('.device-toggle button');
+
+    const HOSTING = 3500;
+
+    function interpolateCost(plans, monthly) {
+      const sorted = [...plans].sort((a, b) => a.monthly - b.monthly);
+      if (monthly <= sorted[0].monthly) {
+        const rate = sorted[0].cost / sorted[0].monthly;
+        return rate * monthly;
+      }
+      if (monthly >= sorted[sorted.length - 1].monthly) {
+        const ref = sorted[sorted.length - 1];
+        const rate = ref.cost / ref.monthly;
+        return rate * monthly;
+      }
+      for (let i = 0; i < sorted.length - 1; i++) {
+        const a = sorted[i];
+        const b = sorted[i + 1];
+        if (monthly >= a.monthly && monthly <= b.monthly) {
+          const span = b.monthly - a.monthly;
+          const t = (monthly - a.monthly) / span;
+          return a.cost + (b.cost - a.cost) * t;
+        }
+      }
+      return 0;
+    }
+
+    function formatCost(value) {
+      return `~${Math.round(value).toLocaleString('ru-RU')} ₽`;
+    }
+
+    function update() {
+      const model = modelEl.value;
+      const daily = Math.max(0, parseFloat(dailyEl.value || '0'));
+      const plans = pricing[model];
+      const monthly = daily * 30;
+      const cost = interpolateCost(plans, monthly);
+      monthlyEl.textContent = Math.round(monthly).toLocaleString('ru-RU');
+      costEl.textContent = formatCost(cost);
+      hostingEl.textContent = `${HOSTING.toLocaleString('ru-RU')} ₽`;
+      totalEl.textContent = formatCost(cost + HOSTING);
+    }
+
+    function applyViewMode(mode) {
+      document.body.classList.toggle('force-mobile', mode === 'mobile');
+      toggleButtons.forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.viewMode === mode);
+      });
+      localStorage.setItem('view-mode', mode);
+    }
+
+    function initViewToggle() {
+      const saved = localStorage.getItem('view-mode');
+      const initial = saved === 'mobile' ? 'mobile' : 'desktop';
+      applyViewMode(initial);
+      toggleButtons.forEach(btn => {
+        btn.addEventListener('click', () => applyViewMode(btn.dataset.viewMode));
+      });
+    }
+
+    modelEl.addEventListener('change', update);
+    dailyEl.addEventListener('input', update);
+    initViewToggle();
+    update();
+  </script>
+</body>
+</html>
